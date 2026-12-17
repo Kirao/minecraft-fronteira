@@ -40,6 +40,28 @@
   const user = (p) => (p.twitch || "").trim().toLowerCase();
   const aoVivo = (p) => !!status[user(p)]?.live;
 
+  // ---------- desaparecidos (automático pela Twitch: /api/desaparecidos) ----------
+  // true/false no participantes.js manda; senão vale a checagem automática
+  let sumidos = {};
+  try { const g = JSON.parse(localStorage.getItem("fronteira-sumidos")); if (g && Date.now() - g.t < 6 * 3600000) sumidos = g.s; } catch (e) {}
+  const sumiu = (p) => (typeof p.desaparecido === "boolean" ? p.desaparecido : !!sumidos[user(p)]?.desaparecido);
+  function textoSumiu(p) {
+    const info = sumidos[user(p)];
+    if (typeof p.desaparecido === "boolean" || !info) return "Sumiu do mapa! Faz um tempinho que não loga no servidor... se alguém achar, avisa a guilda 👀";
+    if (!info.ultima) return "Sumiu do mapa! Nenhuma live de Fronteira recente na Twitch... se alguém achar, avisa a guilda 👀";
+    const dias = Math.floor((Date.now() - Date.parse(info.ultima)) / 86400000);
+    return `Sumiu do mapa! Última live de Fronteira foi há ${dias} dias... se alguém achar, avisa a guilda 👀`;
+  }
+  fetch("/api/desaparecidos")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d?.canais) return;
+      sumidos = d.canais;
+      try { localStorage.setItem("fronteira-sumidos", JSON.stringify({ s: sumidos, t: Date.now() })); } catch (e) {}
+      render();
+    })
+    .catch(() => {});
+
   function card(p) {
     const u = user(p);
     const live = aoVivo(p);
@@ -66,9 +88,10 @@
       .join("");
 
     return `
-      <article class="card ${live ? "live" : ""}">
+      <article class="card ${live ? "live" : ""} ${p.morto ? "card-morto" : ""}">
         ${selo}
-        ${p.desaparecido && !live ? `<div class="desaparecido" tabindex="0"><img src="ui/desaparecido.webp" alt="Desaparecido" /><span class="balao-des">Sumiu do mapa! Faz um tempinho que não loga no servidor... se alguém achar, avisa a guilda 👀</span></div>` : ""}
+        ${p.morto ? `<div class="morto" tabindex="0"><span class="faixa-morto"><i class="fa-solid fa-skull"></i> MORTO</span><span class="faixa-ban"><i class="fa-solid fa-ban"></i> BANIDO PERMANENTE</span><span class="balao-des">Morreu e foi banido permanentemente do servidor. Descanse em paz, ${esc(p.personagem || p.nome)} 🪦</span></div>` : ""}
+        ${sumiu(p) && !live && !p.morto ? `<div class="desaparecido" tabindex="0"><img src="ui/desaparecido.webp" alt="Desaparecido" /><span class="balao-des">${esc(textoSumiu(p))}</span></div>` : ""}
         <div class="capa">${capa}</div>
         <h3 class="nome">${esc(p.personagem || p.nome)}</h3>
         ${p.personagem && p.personagem.toLowerCase() !== p.nome.toLowerCase() ? `<p class="criador">${esc(p.nome)}</p>` : ""}

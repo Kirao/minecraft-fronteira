@@ -279,6 +279,32 @@ a.pilula:hover { transform: translateY(-2px); filter: drop-shadow(0 0 10px rgba(
 }
 .desaparecido:hover .balao-des, .desaparecido:focus .balao-des { opacity: 1; transform: translateX(-50%); }
 
+/* MORTO + BANIDO PERMANENTE */
+.card-morto { box-shadow: 0 0 0 2px rgba(200, 30, 40, .85), 0 0 18px rgba(200, 30, 40, .55), 0 10px 18px rgba(0, 0, 0, .5); }
+.card-morto .capa img { filter: grayscale(1) brightness(.6) contrast(1.1); }
+.card-morto .capa::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(120, 0, 10, .15), rgba(60, 0, 5, .55));
+}
+.card-morto .nome { color: #b9b2c8; text-decoration: line-through; text-decoration-color: #e0313f; text-decoration-thickness: 2px; }
+.morto {
+  position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 4;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: help; outline: none;
+}
+.faixa-morto, .faixa-ban {
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  border-radius: 6px; box-shadow: 0 3px 8px rgba(0, 0, 0, .6); text-shadow: 0 1px 2px rgba(0, 0, 0, .6);
+}
+.faixa-morto {
+  padding: 5px 14px; font: 700 18px "Fredoka", sans-serif; letter-spacing: 2px; color: #fff;
+  background: linear-gradient(180deg, #d4202e, #7d0b14); border: 2px solid #ff6b75;
+}
+.faixa-ban {
+  padding: 3px 10px; font: 700 11px "Fredoka", sans-serif; letter-spacing: 1px; color: #ffd5d8;
+  background: #1a0b0d; border: 1.5px solid #d4202e; transform: rotate(-3deg);
+}
+.morto:hover .balao-des, .morto:focus .balao-des { opacity: 1; transform: translateX(-50%); }
+
 /* sem cursor de texto piscando fora do campo de busca */
 body { caret-color: transparent; }
 .titulo, .contagem, .nome, .criador, .rodape, .secao { user-select: none; -webkit-user-select: none; cursor: default; }

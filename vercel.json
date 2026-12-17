@@ -1,6 +1,7 @@
 {
   "functions": {
-    "api/twitch.js": { "includeFiles": "participantes.js" }
+    "api/twitch.js": { "includeFiles": "participantes.js" },
+    "api/desaparecidos.js": { "includeFiles": "participantes.js" }
   },
   "headers": [
     { "source": "/sw.js", "headers": [{ "key": "Cache-Control", "value": "no-cache" }] },
